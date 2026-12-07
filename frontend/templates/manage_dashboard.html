@@ -952,17 +952,21 @@
             background: linear-gradient(120deg, #0a4f44, #0f6b5c 65%, #14806d);
           "
         >
-          <h3 class="font-moul text-[13px]">កែប្រែម៉ោងសិក្សា</h3>
+          <h3 class="font-moul text-[13px]">កែប្រែថ្នាក់ និងម៉ោងសិក្សា</h3>
         </div>
         <form id="form-edit-time" class="p-4 space-y-3">
           <div class="rounded-lg bg-jade-soft border border-jade/15 px-3 py-2">
-            <p class="text-[9.5px] text-muted leading-none">
-              ថ្នាក់ដែលកំពុងកែប្រែ៖
-            </p>
-            <span
-              id="modal-edit-class-name"
-              class="font-semibold text-jade text-[11.5px] truncate block mt-1"
-            ></span>
+            <label class="field-label" for="edit-class-name"
+              >ឈ្មោះថ្នាក់រៀន <span class="text-red-500">*</span></label
+            >
+            <input
+              id="edit-class-name"
+              name="class_name"
+              type="text"
+              required
+              maxlength="100"
+              class="field"
+            />
           </div>
 
           <!-- Edit Start Time -->
@@ -1057,53 +1061,6 @@
       </div>
     </div>
 
-    <div
-      id="modal-edit-class-name"
-      data-modal
-      class="hidden modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
-      style="background: rgba(10, 79, 68, 0.4); backdrop-filter: blur(4px)"
-    >
-      <div
-        class="modal-panel w-full max-w-sm bg-white rounded-xl shadow-pop border border-line overflow-hidden"
-      >
-        <div
-          class="px-4 py-3 text-white"
-          style="
-            background: linear-gradient(120deg, #0a4f44, #0f6b5c 65%, #14806d);
-          "
-        >
-          <h3 class="font-moul text-[13px]">កែប្រែឈ្មោះថ្នាក់</h3>
-        </div>
-        <form id="form-edit-class-name" class="p-4 space-y-3">
-          <div>
-            <label class="field-label" for="edit-class-name"
-              >ឈ្មោះថ្នាក់រៀន <span class="text-red-500">*</span></label
-            >
-            <input
-              id="edit-class-name"
-              name="class_name"
-              type="text"
-              required
-              maxlength="100"
-              class="field"
-            />
-          </div>
-          <div class="flex gap-2 pt-2 border-t border-line">
-            <button
-              type="button"
-              onclick="closeModal('modal-edit-class-name')"
-              class="btn btn-ghost flex-1 py-1.5"
-            >
-              បោះបង់
-            </button>
-            <button type="submit" class="btn btn-jade flex-1 py-1.5">
-              រក្សាទុក
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
     <!-- 4. MODAL: CONFIRM -->
     <div
       id="modal-confirm"
@@ -1167,7 +1124,6 @@
       let studentCountsByClass = new Map();
       let selectedSubjectId = null; // null = all subjects
       let editingSlotInfo = null;
-      let editingClassId = null;
       let subjectSearchQuery = "";
       let confirmResolver = null;
       let confirmRequiresPassword = false;
@@ -1575,23 +1531,14 @@
 
                       <!-- Edit Time / Delete Class Actions -->
                       <div class="flex items-center gap-1" onclick="event.stopPropagation();">
-                        <button
-                          onclick="openEditClassNameModal(${c.id})"
-                          class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/25 text-white/90 grid place-items-center transition"
-                          title="កែប្រែឈ្មោះថ្នាក់"
-                          aria-label="កែប្រែឈ្មោះថ្នាក់ ${escapeHtml(c.class_name)}"
-                        >
-                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-                          </svg>
-                        </button>
                         ${
                           slot
                             ? `
                           <button
                             onclick="openEditTimeModal(${c.id}, ${slot.id}, '${escapeHtml(slot.start_time)}', '${escapeHtml(slot.end_time)}', '${escapeHtml(c.class_name)}')"
                             class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/25 text-white/90 grid place-items-center transition"
-                            title="កែប្រែម៉ោងសិក្សា"
+                            title="កែប្រែថ្នាក់ និងម៉ោងសិក្សា"
+                            aria-label="កែប្រែថ្នាក់ ${escapeHtml(c.class_name)} និងម៉ោងសិក្សា"
                           >
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
@@ -1669,18 +1616,6 @@
         toggleModal("modal-create-class");
       }
 
-      function openEditClassNameModal(classId) {
-        const classInfo = classes.find((item) => item.id === classId);
-        if (!classInfo) {
-          toast("រកមិនឃើញថ្នាក់រៀន", "error");
-          return;
-        }
-        editingClassId = classId;
-        document.getElementById("edit-class-name").value = classInfo.class_name;
-        toggleModal("modal-edit-class-name");
-        setTimeout(() => document.getElementById("edit-class-name").focus(), 50);
-      }
-
       /* ========================================================
          TIME PARSING & FORMATTING (Asian Time)
       ======================================================== */
@@ -1705,8 +1640,7 @@
         className,
       ) {
         editingSlotInfo = { classId, slotId };
-        document.getElementById("modal-edit-class-name").textContent =
-          className;
+        document.getElementById("edit-class-name").value = className;
 
         const s = parseKhmerTime(startTime);
         const e = parseKhmerTime(endTime);
@@ -1785,29 +1719,6 @@
           }
         });
 
-      document
-        .getElementById("form-edit-class-name")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          if (editingClassId === null) return;
-
-          try {
-            const res = await api(
-              `/api/manage/${encodeURIComponent(USERNAME)}/classes/${editingClassId}`,
-              {
-                method: "PUT",
-                body: new FormData(e.target),
-              },
-            );
-            toast(res.message || "កែប្រែឈ្មោះថ្នាក់បានជោគជ័យ", "success");
-            closeModal("modal-edit-class-name");
-            editingClassId = null;
-            await loadData();
-          } catch (err) {
-            toast(err.message, "error");
-          }
-        });
-
       // Submit: Edit Time Slot (Sends Asian formatted times)
       document
         .getElementById("form-edit-time")
@@ -1828,6 +1739,10 @@
           const formData = new FormData();
           formData.append("start_time", startTimeStr);
           formData.append("end_time", endTimeStr);
+          formData.append(
+            "class_name",
+            document.getElementById("edit-class-name").value,
+          );
 
           try {
             const res = await api(
@@ -1837,7 +1752,7 @@
                 body: formData,
               },
             );
-            toast(res.message || "កែប្រែម៉ោងសិក្សាបានជោគជ័យ", "success");
+            toast(res.message || "កែប្រែថ្នាក់ និងម៉ោងសិក្សាបានជោគជ័យ", "success");
             closeModal("modal-edit-time");
             editingSlotInfo = null;
             await loadData();

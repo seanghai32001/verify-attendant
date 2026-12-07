@@ -667,28 +667,6 @@ def create_class(
     return {"message": "បង្កើតថ្នាក់រៀនបានជោគជ័យ", "data": new_class}
 
 
-@router.put("/{username}/classes/{class_id}")
-def update_class(
-    request: Request,
-    username: str,
-    class_id: int,
-    class_name: str = Form(...),
-):
-    _require_owner(request, username)
-    clean_class_name = class_name.strip()
-    if not clean_class_name:
-        raise HTTPException(400, "សូមបញ្ចូលឈ្មោះថ្នាក់រៀន")
-    with db.transaction(username) as conn:
-        cur = conn.execute(
-            "UPDATE classes SET class_name = ? WHERE inst_username = ? AND id = ?",
-            (clean_class_name, username, class_id),
-        )
-        if cur.rowcount == 0:
-            raise HTTPException(404, "រកមិនឃើញថ្នាក់រៀន")
-        updated = _class_list(conn, username, class_id)[0]
-    return {"message": "កែប្រែឈ្មោះថ្នាក់បានជោគជ័យ", "data": updated}
-
-
 @router.delete("/{username}/classes/{class_id}")
 def delete_class(
     request: Request,
@@ -726,8 +704,12 @@ def update_timeslot(
     slot_id: int,
     start_time: str = Form(...),
     end_time: str = Form(...),
+    class_name: Optional[str] = Form(None),
 ):
     _require_owner(request, username)
+    clean_class_name = class_name.strip() if class_name is not None else None
+    if clean_class_name == "":
+        raise HTTPException(400, "សូមបញ្ចូលឈ្មោះថ្នាក់រៀន")
     with db.transaction(username) as conn:
         classes = _class_list(conn, username, class_id)
         slot = next(
@@ -735,6 +717,11 @@ def update_timeslot(
         )
         if not classes or slot is None:
             raise HTTPException(404, "រកមិនឃើញម៉ោងសិក្សា")
+        if clean_class_name is not None:
+            conn.execute(
+                "UPDATE classes SET class_name = ? WHERE inst_username = ? AND id = ?",
+                (clean_class_name, username, class_id),
+            )
         # ម៉ោងសិក្សាប្រើមុខវិជ្ជារបស់ថ្នាក់ (ដូចដើម)
         conn.execute(
             """UPDATE time_slots SET start_time = ?, end_time = ?, subject_id = ?
@@ -743,7 +730,12 @@ def update_timeslot(
              username, class_id, slot_id),
         )
         updated = next(s for s in _class_list(conn, username, class_id)[0]["time_slots"] if s["id"] == slot_id)
-    return {"message": "កែប្រែម៉ោងសិក្សាបានជោគជ័យ", "data": updated}
+    message = (
+        "កែប្រែថ្នាក់ និងម៉ោងសិក្សាបានជោគជ័យ"
+        if clean_class_name is not None
+        else "កែប្រែម៉ោងសិក្សាបានជោគជ័យ"
+    )
+    return {"message": message, "data": updated}
 
 
 # ----------------------------------------------------------
