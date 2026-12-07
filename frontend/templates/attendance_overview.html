@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="km" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ផ្ទាំងសង្ខេបវត្តមាន | ប្រព័ន្ធគ្រប់គ្រងស្ថាប័ន</title>
+
+    <!-- Google Fonts ខ្មែរ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Moul&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              khmerRed: {
+                50: '#fdf2f2',
+                100: '#fde5e6',
+                500: '#b91c28',
+                600: '#9b141f',
+                700: '#7e0e16',
+                800: '#640910',
+                900: '#4a050a',
+              },
+              khmerGold: {
+                50: '#fdfbf4',
+                100: '#fbf7ea',
+                200: '#f4e9cb',
+                300: '#edd6a4',
+                400: '#dfba6f',
+                500: '#c5952d',
+                600: '#a3751e',
+                700: '#7b5313',
+              },
+            },
+            fontFamily: {
+              moul: ['Moul', 'cursive'],
+              khmer: ['"Kantumruy Pro"', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .dashboard-panel {
+        position: relative;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(201, 169, 97, 0.35);
+        box-shadow: 0 1px 3px rgba(123, 30, 30, 0.04), 0 3px 12px rgba(201, 169, 97, 0.07);
+      }
+      .dashboard-panel::before {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 3px;
+        background: linear-gradient(90deg, #7e1d1b 0%, #c99e45 52%, #27736d 100%);
+        content: "";
+      }
+
+      /* ប៊ូតុងរើសថ្ងៃទំហំតូចល្មមស្អាត */
+      .btn-preset {
+        font-size: 11px;
+        height: 33px;
+        padding: 0 6px;
+        border-radius: 8px;
+        border: 1px solid rgba(201, 169, 97, 0.45);
+        background: #ffffff;
+        color: #4a4a4a;
+        transition: all 0.15s ease;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      .btn-preset:hover {
+        background: #fbf7ea;
+        color: #7e0e16;
+        border-color: #c9a042;
+      }
+      .btn-preset.active {
+        background: #7e0e16;
+        color: #ffffff;
+        border-color: #7e0e16;
+        box-shadow: 0 2px 6px rgba(126, 14, 22, 0.25);
+      }
+
+      /* ប្រអប់ពន្លាតកាលបរិច្ឆេទ */
+      .custom-date-collapse {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin-top 0.28s ease;
+      }
+      .custom-date-collapse.open {
+        max-height: 220px;
+        opacity: 1;
+        margin-top: 10px;
+      }
+
+      /* Custom Scrollbar */
+      #institutionList::-webkit-scrollbar {
+        width: 4px;
+      }
+      #institutionList::-webkit-scrollbar-thumb {
+        background: #c9a042;
+        border-radius: 99px;
+      }
+      #institutionList::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#f7f1e7] font-khmer text-stone-900 antialiased selection:bg-khmerGold-200 selection:text-khmerRed-900">
+    
+    <!-- ================= BACKDROP OVERLAY លើ MOBILE ================= -->
+    <div
+      id="drawerBackdrop"
+      onclick="toggleDrawer(false)"
+      class="fixed inset-0 z-40 hidden bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300 md:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ================= MOBILE TOPBAR (≡) ================= -->
+    <header class="sticky top-0 z-30 flex h-13 w-full items-center justify-between border-b-2 border-khmerGold-400 bg-gradient-to-r from-[#4a100e] via-[#640910] to-[#4a100e] px-3.5 py-2 text-white shadow-md md:hidden">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-khmerGold-400 bg-white/10 text-khmerGold-300">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2L15 8L21 9L16.5 14L18 20L12 17L6 20L7.5 14L3 9L9 8L12 2Z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate font-moul text-xs text-khmerGold-200">សង្ខេបវត្តមាន</h1>
+          <p id="mobileSelectedLabel" class="truncate text-[10px] text-rose-200/90 leading-tight">ស្ថាប័នទាំងអស់ (ទិន្នន័យរួម)</p>
+        </div>
+      </div>
+
+      <!-- Hamburger Button -->
+      <button
+        id="hamburgerBtn"
+        type="button"
+        onclick="toggleDrawer(true)"
+        class="flex h-8 w-9 items-center justify-center rounded-lg border border-khmerGold-400/40 bg-[#4a100e] text-white shadow-xs transition hover:bg-[#5c1417] active:scale-95"
+        aria-label="បើកបញ្ជីស្ថាប័ន"
+      >
+        <svg class="h-4 w-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="flex min-h-[calc(100vh-52px)] md:min-h-screen">
+      
+      <!-- ================= របារចំហៀង DRAWER ស្ថាប័ន ================= -->
+      <aside
+        id="sidebarDrawer"
+        class="fixed inset-y-0 left-0 z-50 flex h-full w-[85%] max-w-[330px] -translate-x-full flex-col border-r-2 border-khmerGold-400 bg-[#f7f1e7] shadow-2xl transition-transform duration-300 ease-in-out md:static md:h-screen md:w-76 md:max-w-none md:translate-x-0 md:flex-shrink-0 lg:w-[350px] xl:w-[370px]"
+      >
+        <div class="h-1.5 w-full bg-gradient-to-r from-khmerGold-300 via-khmerGold-400 to-khmerGold-300"></div>
+
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between border-b border-khmerGold-400/30 bg-gradient-to-r from-[#4a100e] via-[#640910] to-[#551013] px-4 py-3.5 text-white">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-khmerGold-400 bg-gradient-to-br from-amber-50 to-khmerGold-100 text-khmerRed-800 shadow-md">
+              <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2L15 8L21 9L16.5 14L18 20L12 17L6 20L7.5 14L3 9L9 8L12 2Z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="truncate font-moul text-xs text-khmerGold-200">សង្ខេបវត្តមាន</h1>
+              <p class="truncate text-[10px] text-rose-200/90 tracking-wider">ប្រព័ន្ធគ្រប់គ្រងស្ថាប័ន</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleDrawer(false)"
+            class="flex h-7 w-7 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/10 hover:text-white md:hidden"
+            aria-label="បិទម៉ឺនុយ"
+          >
+            <svg class="h-4 w-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 space-y-2.5">
+          <div class="flex items-center gap-1.5 px-1 text-[10.5px] font-bold tracking-wider text-khmerMaroon-700 uppercase">
+            <span class="h-1.5 w-1.5 rounded-full bg-khmerGold-500"></span>
+            <span>ស្ថាប័នអប់រំ (INSTITUTIONS)</span>
+          </div>
+
+          <!-- ប៊ូតុងស្ថាប័នទាំងអស់ (ទិន្នន័យរួម) -->
+          <div
+            id="btnAllInstitutions"
+            onclick="selectInstitution('all')"
+            class="group flex cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 shadow-2xs transition active:scale-98"
+          >
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#640910] to-[#9b141f] text-khmerGold-200 shadow-xs font-bold text-sm">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12 3L2 8h3v11H3v2h18v-2h-2V8h3L12 3zm-2 14H8V10h2v7zm4 0h-2V10h2v7zm4 0h-2V10h2v7z"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-xs font-bold text-khmerRed-900 group-hover:text-khmerRed-700">ស្ថាប័នទាំងអស់ (ទិន្នន័យរួម)</div>
+              <div id="allInstCountLabel" class="text-[10px] text-stone-500 mt-0.5">មើលទិន្នន័យសរុប (0 ស្ថាប័ន)</div>
+            </div>
+          </div>
+
+          <div class="px-1 pt-1 text-[10px] font-bold text-khmerMaroon-700/70 uppercase tracking-wider">
+            បញ្ជីស្ថាប័ននីមួយៗ (INDIVIDUAL)
+          </div>
+
+          <nav id="institutionList" class="flex-1 space-y-1.5 overflow-y-auto pr-1" aria-label="ជ្រើសស្ថាប័ន"></nav>
+        </div>
+      </aside>
+
+      <!-- ================= ផ្ទាំងមាតិកាសំខាន់ (MAIN CONTENT) ================= -->
+      <main class="w-full min-w-0 flex-1 px-3 py-3 sm:px-6 sm:py-5 md:px-7 md:py-6 space-y-3.5">
+        
+        <!-- ================= ១. កាតកំណត់ពេលវេលា (COMPACT PRESETS) ================= -->
+        <div class="dashboard-panel p-3 sm:p-3.5">
+          <div class="flex items-center justify-between pb-2.5">
+            <h3 class="font-bold text-xs sm:text-sm text-[#7e0e16] tracking-wide flex items-center gap-1.5">
+              <span>កំណត់ពេលវេលា</span>
+            </h3>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btnToggleCustomDate"
+                type="button"
+                onclick="toggleCustomDatePanel()"
+                class="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#dfc273] bg-[#fbf6ec] text-[11px] font-bold text-[#7e0e16] hover:bg-[#f6ebd4] active:scale-95 transition"
+              >
+                <svg class="w-3.5 h-3.5 text-[#7e0e16] fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span id="customDateBtnLabel">កាលបរិច្ឆេទ</span>
+                <svg id="customDateArrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ៦ ប៊ូតុងរើសថ្ងៃរហ័ស -->
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <button type="button" onclick="setPreset('today')" id="preset-today" class="btn-preset active">ថ្ងៃនេះ</button>
+            <button type="button" onclick="setPreset('yesterday')" id="preset-yesterday" class="btn-preset">ម្សិលមិញ</button>
+            <button type="button" onclick="setPreset('thisWeek')" id="preset-thisWeek" class="btn-preset">សប្តាហ៍នេះ</button>
+            <button type="button" onclick="setPreset('lastWeek')" id="preset-lastWeek" class="btn-preset">សប្តាហ៍មុន</button>
+            <button type="button" onclick="setPreset('thisMonth')" id="preset-thisMonth" class="btn-preset">ខែនេះ</button>
+            <button type="button" onclick="setPreset('lastMonth')" id="preset-lastMonth" class="btn-preset">ខែមុន</button>
+          </div>
+
+          <!-- ប្រអប់ពន្លាតកាលបរិច្ឆេទផ្ទាល់ខ្លួន -->
+          <div id="customDateWrap" class="custom-date-collapse">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2.5 border-t border-stone-100">
+              <div>
+                <label for="date_from" class="block text-[10px] font-bold text-[#7e0e16] mb-0.5">ចាប់ពីថ្ងៃ៖</label>
+                <input
+                  id="date_from"
+                  type="date"
+                  class="w-full h-8 rounded-lg border border-stone-200 bg-[#fbf7ea]/60 px-2.5 text-xs font-medium text-stone-800 outline-none focus:border-khmerGold-500 focus:ring-1 focus:ring-khmerGold-400"
+                />
+              </div>
+              <div>
+                <label for="date_to" class="block text-[10px] font-bold text-[#7e0e16] mb-0.5">ដល់ថ្ងៃ៖</label>
+                <input
+                  id="date_to"
+                  type="date"
+                  class="w-full h-8 rounded-lg border border-stone-200 bg-[#fbf7ea]/60 px-2.5 text-xs font-medium text-stone-800 outline-none focus:border-khmerGold-500 focus:ring-1 focus:ring-khmerGold-400"
+                />
+              </div>
+            </div>
+            <div class="mt-2 text-right">
+              <button
+                id="load"
+                type="button"
+                class="h-7 rounded-lg border border-khmerGold-400 bg-gradient-to-r from-khmerRed-700 to-khmerRed-800 px-4 text-xs font-bold text-white shadow-xs transition hover:from-khmerRed-600 hover:to-khmerRed-700 active:scale-95"
+              >
+                អនុវត្ត
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ២. សូចនាករសំខាន់ (KEY METRICS ទាំង ៤) ================= -->
+        <section class="space-y-2.5 pt-0.5">
+          <div class="flex items-center gap-2 px-1">
+            <div class="w-6 h-6 rounded-md bg-gradient-to-br from-[#7e0e16] to-[#9b141f] text-white flex items-center justify-center text-xs shadow-xs">
+              <svg class="w-3.5 h-3.5 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 20V10M12 20V4M6 20v-6" />
+              </svg>
+            </div>
+            <h2 class="font-khmer text-sm sm:text-base font-extrabold text-[#7e0e16]">សូចនាករសំខាន់ (Key Metrics)</h2>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+            <!-- កាតទី ១: សិស្សសរុប -->
+            <div class="relative overflow-hidden rounded-xl border border-[rgba(201,169,97,0.35)] border-l-[4px] border-l-[#C9A961] bg-white p-3 shadow-2xs transition hover:shadow-xs">
+              <div class="flex items-start justify-between gap-1">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] sm:text-[11px] font-bold text-stone-600 leading-tight">សិស្សសរុប</div>
+                  <div id="kpi-total-students" class="mt-1 font-khmer text-xl sm:text-2xl font-black text-[#1F1F1F] leading-none">0</div>
+                </div>
+                <div class="flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#fdf8ea] border border-[#ecd9ac] text-[#C9A961]">
+                  <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-2 text-[9.5px] text-stone-400 flex items-center justify-between">
+                <span>វត្តមានពេញ៖</span>
+                <span id="kpi-sub-present" class="font-bold text-emerald-700">0 នាក់</span>
+              </div>
+            </div>
+
+            <!-- កាតទី ២: សិស្សឈប់សរុប -->
+            <div class="relative overflow-hidden rounded-xl border border-[rgba(201,169,97,0.35)] border-l-[4px] border-l-[#7B1E1E] bg-white p-3 shadow-2xs transition hover:shadow-xs">
+              <div class="flex items-start justify-between gap-1">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] sm:text-[11px] font-bold text-stone-600 leading-tight">សិស្សឈប់សរុប</div>
+                  <div id="kpi-total-absent-all" class="mt-1 font-khmer text-xl sm:text-2xl font-black text-[#7B1E1E] leading-none">0</div>
+                </div>
+                <div class="flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#fdf2f2] border border-[#f7d2d4] text-[#7B1E1E]">
+                  <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-2 text-[9.5px] text-stone-400 flex items-center justify-between">
+                <span>អវត្តមានសរុប៖</span>
+                <span id="kpi-sub-absent-rate" class="font-bold text-[#7B1E1E]">0%</span>
+              </div>
+            </div>
+
+            <!-- កាតទី ៣: ឈប់សរុបមានច្បាប់ -->
+            <div class="relative overflow-hidden rounded-xl border border-[rgba(201,169,97,0.35)] border-l-[4px] border-l-[#D97706] bg-white p-3 shadow-2xs transition hover:shadow-xs">
+              <div class="flex items-start justify-between gap-1">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] sm:text-[11px] font-bold text-stone-600 leading-tight">
+                    <span>ឈប់សរុបមានច្បាប់</span>
+                  </div>
+                  <div id="kpi-total-leave" class="mt-1 font-khmer text-xl sm:text-2xl font-black text-[#D97706] leading-none">0</div>
+                </div>
+                <div class="flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#fffbeb] border border-[#fde68a] text-[#D97706]">
+                  <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-2 text-[9.5px] text-stone-400 flex items-center justify-between">
+                <span>មានការអនុញ្ញាត៖</span>
+                <span class="font-bold text-[#D97706]">ច្បាប់ត្រឹមត្រូវ</span>
+              </div>
+            </div>
+
+            <!-- កាតទី ៤: ឈប់សរុបអត់ច្បាប់ -->
+            <div class="relative overflow-hidden rounded-xl border border-[rgba(201,169,97,0.35)] border-l-[4px] border-l-[#B91C28] bg-white p-3 shadow-2xs transition hover:shadow-xs">
+              <div class="flex items-start justify-between gap-1">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] sm:text-[11px] font-bold text-stone-600 leading-tight">
+                    <span>ឈប់សរុបអត់ច្បាប់</span>
+                  </div>
+                  <div id="kpi-total-unexcused" class="mt-1 font-khmer text-xl sm:text-2xl font-black text-[#B91C28] leading-none">0</div>
+                </div>
+                <div class="flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#fff1f2] border border-[#fecdd3] text-[#B91C28]">
+                  <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-2 text-[9.5px] text-stone-400 flex items-center justify-between">
+                <span>គ្មានការអនុញ្ញាត៖</span>
+                <span class="font-bold text-[#B91C28]">អត់ច្បាប់</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ៣. ប្រអប់ម៉ោងសិក្សាជាបួនជ្រុងតូចៗស្មើ ================= -->
+        <section id="timeWindowsSection" class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-moul text-xs sm:text-sm text-[#7e0e16] flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-khmerGold-600 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>ម៉ោងសិក្សា និងវត្តមានតាមថ្នាក់</span>
+            </h3>
+            <span id="timeSectionHint" class="text-[10px] text-stone-500 font-medium">ចុចលើប្រអប់ដើម្បីមើលព័ត៌មានលម្អិត</span>
+          </div>
+
+          <!-- Grid បួនជ្រុងតូចៗស្មើ -->
+          <div id="timeWindowsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="col-span-full rounded-xl border-2 border-dashed border-khmerGold-300 bg-white p-7 text-center text-xs text-stone-500 sm:text-sm">
+              កំពុងទាញយកទិន្នន័យ សូមរង់ចាំ...
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ================= MODAL បង្ហាញព័ត៌មានលម្អិតថ្នាក់/មុខវិជ្ជា (មាន ICON សម្គាល់យ៉ាងស្រស់ស្អាត) ================= -->
+    <div id="timeWindowModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-3 backdrop-blur-xs">
+      <div class="dashboard-panel relative flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-khmerGold-300 bg-white shadow-2xl">
+        
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between border-b border-khmerGold-200 bg-gradient-to-r from-[#4a100e] via-[#640910] to-[#551013] px-4 py-3 text-white">
+          <div class="min-w-0 pr-3">
+            <div class="flex items-center gap-1.5 text-khmerGold-300 text-[10.5px] font-bold uppercase">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                <polyline points="12 6 12 12 16 14" stroke-width="2"/>
+              </svg>
+              <span>ព័ត៌មានលម្អិតតាមម៉ោងសិក្សា</span>
+            </div>
+            <h4 id="modalTimeTitle" class="truncate font-moul text-xs text-white sm:text-sm mt-0.5">--:--</h4>
+          </div>
+          <button
+            type="button"
+            onclick="closeTimeModal()"
+            class="rounded-lg p-1 text-white/80 transition hover:bg-white/10 hover:text-white"
+          >
+            <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Metric Ribbon -->
+        <div class="grid grid-cols-4 gap-1.5 border-b border-stone-200 bg-khmerGold-50/60 p-2.5 text-center text-xs">
+          <div class="rounded-lg border border-stone-200 bg-white p-1.5">
+            <span class="block text-[9.5px] text-stone-500 font-semibold">សិស្សសរុប</span>
+            <strong id="modalWinTotal" class="block font-bold text-stone-800 text-xs sm:text-sm">0</strong>
+          </div>
+          <div class="rounded-lg border border-stone-200 bg-white p-1.5">
+            <span class="block text-[9.5px] text-stone-500 font-semibold">វត្តមាន</span>
+            <strong id="modalWinPresent" class="block font-bold text-emerald-700 text-xs sm:text-sm">0</strong>
+          </div>
+          <div class="rounded-lg border border-stone-200 bg-white p-1.5">
+            <span class="block text-[9.5px] text-stone-500 font-semibold">ច្បាប់</span>
+            <strong id="modalWinLeave" class="block font-bold text-amber-600 text-xs sm:text-sm">0</strong>
+          </div>
+          <div class="rounded-lg border border-stone-200 bg-white p-1.5">
+            <span class="block text-[9.5px] text-stone-500 font-semibold">អត់ច្បាប់</span>
+            <strong id="modalWinAbsent" class="block font-bold text-khmerRed-600 text-xs sm:text-sm">0</strong>
+          </div>
+        </div>
+
+        <!-- Class Categories Container (មាន Icon យ៉ាងស្រស់ស្អាត) -->
+        <div id="modalClassesList" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#fdfbf8]"></div>
+
+        <div class="border-t border-stone-200 bg-stone-50 px-4 py-2 text-right">
+          <button
+            type="button"
+            onclick="closeTimeModal()"
+            class="h-7 rounded-lg border border-khmerGold-400 bg-gradient-to-r from-khmerRed-700 to-khmerRed-800 px-4 text-xs font-semibold text-white transition hover:from-khmerRed-600 hover:to-khmerRed-700 active:scale-95"
+          >
+            បិទ (Close)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const ADMIN_VIEW = {{ admin_view|default(false)|tojson }};
+      const institutionList = $("institutionList");
+      const sidebarDrawer = $("sidebarDrawer");
+      const drawerBackdrop = $("drawerBackdrop");
+      const mobileSelectedLabel = $("mobileSelectedLabel");
+      const timeWindowsGrid = $("timeWindowsGrid");
+      const timeWindowsSection = $("timeWindowsSection");
+      const timeSectionHint = $("timeSectionHint");
+
+      let institutions = [];
+      let selectedUsername = "all";
+
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        if (cls) node.className = cls;
+        return node;
+      }
+
+      function toggleCustomDatePanel() {
+        const wrap = $("customDateWrap");
+        const arrow = $("customDateArrow");
+        const isOpen = wrap.classList.toggle("open");
+        arrow.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
+      }
+
+      function toggleDrawer(open) {
+        if (open) {
+          sidebarDrawer.classList.remove("-translate-x-full");
+          drawerBackdrop.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+        } else {
+          sidebarDrawer.classList.add("-translate-x-full");
+          drawerBackdrop.classList.add("hidden");
+          document.body.style.overflow = "";
+        }
+      }
+
+      function logoNode(inst, cls = "w-8 h-8") {
+        const wrap = el(
+          "div",
+          null,
+          `${cls} flex-shrink-0 rounded-full overflow-hidden border border-khmerGold-400/80 bg-gradient-to-br from-khmerGold-200 to-khmerGold-300 text-khmerRed-900 font-bold flex items-center justify-center text-xs shadow-2xs`
+        );
+        if (inst && inst.profile_image_url) {
+          const img = document.createElement("img");
+          img.src = inst.profile_image_url;
+          img.alt = "";
+          img.loading = "lazy";
+          img.className = "w-full h-full object-cover";
+          img.onerror = () => {
+            img.remove();
+            wrap.textContent = (inst.institution_name || inst.inst_username || "ស").slice(0, 1);
+          };
+          wrap.append(img);
+        } else {
+          wrap.textContent = (inst ? inst.institution_name || inst.inst_username || "ស" : "ស").slice(0, 1);
+        }
+        return wrap;
+      }
+
+      function selectInstitution(username) {
+        selectedUsername = username;
+        if (username === "all") {
+          mobileSelectedLabel.textContent = "ស្ថាប័នទាំងអស់ (ទិន្នន័យរួម)";
+        } else {
+          const cur = institutions.find((i) => i.inst_username === username);
+          mobileSelectedLabel.textContent = cur ? (cur.institution_name || cur.inst_username) : username;
+        }
+
+        renderSidebar();
+        renderOverview();
+        toggleDrawer(false);
+      }
+
+      function renderSidebar() {
+        institutionList.replaceChildren();
+
+        const btnAll = $("btnAllInstitutions");
+        const countLbl = $("allInstCountLabel");
+        if (countLbl) countLbl.textContent = `មើលទិន្នន័យសរុប (${institutions.length} ស្ថាប័ន)`;
+
+        const isAllActive = selectedUsername === "all";
+        btnAll.className = `group flex cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 shadow-2xs transition active:scale-98 ${
+          isAllActive
+            ? "border-khmerMaroon-700 bg-white ring-1 ring-khmerMaroon-700 shadow-sm"
+            : "border-dashed border-khmerGold-500/80 bg-gradient-to-r from-khmerGold-100/70 to-amber-50/60 hover:bg-khmerGold-100"
+        }`;
+
+        for (const inst of institutions) {
+          const isActive = inst.inst_username === selectedUsername;
+          const button = el(
+            "button",
+            null,
+            `flex items-center gap-2.5 p-2 rounded-xl text-left transition-all duration-150 border w-full ${
+              isActive
+                ? "bg-white text-khmerRed-900 border-khmerMaroon-700 ring-1 ring-khmerMaroon-700 shadow-xs font-semibold"
+                : "bg-white hover:bg-[#fffaf0] text-stone-800 border-stone-200 shadow-2xs"
+            }`
+          );
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(isActive));
+          button.append(logoNode(inst));
+
+          const textWrapper = el("div", null, "min-w-0 flex-1");
+          textWrapper.append(
+            el("span", inst.institution_name || inst.inst_username, "block truncate text-xs font-bold text-stone-800 leading-tight"),
+            el("span", `@${inst.inst_username}`, `block text-[10px] truncate mt-0.5 ${isActive ? "text-khmerGold-700 font-semibold" : "text-stone-400"}`)
+          );
+          button.append(textWrapper);
+
+          button.addEventListener("click", () => {
+            selectInstitution(inst.inst_username);
+          });
+          institutionList.append(button);
+        }
+      }
+
+      function parseTimeNumeric(str) {
+        if (!str) return null;
+        const match = str.match(/(\d{1,2})(?::(\d{1,2}))?/);
+        if (!match) return null;
+        const h = parseInt(match[1], 10);
+        const m = match[2] ? match[2].padStart(2, "0") : "00";
+        return { h, m };
+      }
+
+      function formatTimeSlotDisplay(startStr, endStr) {
+        const t1 = parseTimeNumeric(startStr);
+        const t2 = parseTimeNumeric(endStr);
+        if (!t1 && !t2) return "--:--";
+
+        let period = "វេនព្រឹក";
+        const combined = `${startStr || ""} ${endStr || ""}`;
+        const refHour = t1 ? t1.h : (t2 ? t2.h : 7);
+
+        if (combined.includes("រសៀល")) {
+          period = "វេនរសៀល";
+        } else if (combined.includes("ល្ងាច") || combined.includes("យប់")) {
+          period = "វេនល្ងាច";
+        } else if (combined.includes("ព្រឹក")) {
+          period = "វេនព្រឹក";
+        } else {
+          if (refHour >= 12 && refHour < 17) {
+            period = "វេនរសៀល";
+          } else if (refHour >= 17) {
+            period = "វេនល្ងាច";
+          } else {
+            period = "វេនព្រឹក";
+          }
+        }
+
+        const s = t1 ? `${t1.h}:${t1.m}` : "";
+        const e = t2 ? `${t2.h}:${t2.m}` : "";
+
+        if (s && e) {
+          return `${s} - ${e} ${period}`;
+        } else if (s) {
+          return `${s} ${period}`;
+        }
+        return "--:--";
+      }
+
+      // ================= បង្កើតប្រអប់ម៉ោងសិក្សាជាបួនជ្រុងតូចៗស្មើ =================
+      function renderTimeWindowCard(win, isClickable = true) {
+        const card = el(
+          "article",
+          null,
+          `group relative flex flex-col justify-between overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-2xs transition aspect-[4/3.8] sm:aspect-auto ${
+            isClickable ? 'hover:shadow-md hover:border-[#145a46] cursor-pointer' : 'cursor-default'
+          }`
+        );
+
+        const absentTotal = Number(win.leave_count || 0) + Number(win.absent_count || 0);
+        const timeFormatted = formatTimeSlotDisplay(win.start_time, win.end_time);
+
+        // ១. ផ្នែក Logo ក្បាលខាងលើ
+        const topHeader = el(
+          "div",
+          null,
+          "relative bg-gradient-to-br from-[#0e4435] via-[#145a46] to-[#0a3528] px-2.5 pt-2 pb-3 text-white overflow-hidden text-center flex flex-col justify-between"
+        );
+
+        const watermark = el("div", null, "absolute -right-2 -bottom-2 pointer-events-none text-white/10");
+        watermark.innerHTML = `
+          <svg class="w-16 h-16 fill-current" viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+          </svg>
+        `;
+        topHeader.append(watermark);
+
+        const tagBar = el("div", null, "relative z-10 flex items-center justify-between mb-1");
+        tagBar.innerHTML = `
+          <span class="rounded-full bg-white/20 border border-white/25 px-2 py-0.5 text-[8.5px] font-bold text-emerald-100 backdrop-blur-xs flex items-center gap-1">
+            <svg class="w-2.5 h-2.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ម៉ោងសិក្សា
+          </span>
+          <span class="text-[8.5px] font-bold ${absentTotal > 0 ? 'text-rose-200' : 'text-emerald-200'}">
+            ${win.classes ? win.classes.length : 0} ថ្នាក់
+          </span>
+        `;
+        topHeader.append(tagBar);
+
+        const timeLogo = el("div", null, "relative z-10 py-1");
+        timeLogo.innerHTML = `
+          <h4 class="font-moul text-xs sm:text-sm text-white drop-shadow-md tracking-wide leading-tight">
+            ${timeFormatted}
+          </h4>
+          <div class="w-8 h-0.5 bg-emerald-300/80 rounded-full mx-auto mt-1.5"></div>
+        `;
+        topHeader.append(timeLogo);
+        card.append(topHeader);
+
+        // ២. ផ្នែកខាងក្រោម
+        const bottomBody = el("div", null, "flex flex-col flex-1 justify-between p-2.5 bg-white");
+
+        const statsGrid = el("div", null, "grid grid-cols-2 gap-1 rounded-lg bg-stone-50/90 border border-stone-200/70 p-1.5 text-center");
+        statsGrid.innerHTML = `
+          <div class="border-r border-stone-200/60 pr-1">
+            <span class="block text-[8.5px] text-stone-500 font-semibold truncate">សិស្សសរុប</span>
+            <strong class="block text-xs font-black text-stone-800 mt-0.5">
+              ${Number(win.total_students || 0).toLocaleString()}
+            </strong>
+          </div>
+          <div class="pl-1">
+            <span class="block text-[8.5px] text-stone-500 font-semibold truncate">សិស្សឈប់សរុប</span>
+            <strong class="block text-xs font-black ${absentTotal > 0 ? 'text-khmerRed-700' : 'text-emerald-700'} mt-0.5">
+              ${absentTotal.toLocaleString()}
+            </strong>
+          </div>
+        `;
+        bottomBody.append(statsGrid);
+
+        const actionFoot = el("div", null, "border-t border-stone-100 pt-1.5 text-center mt-1");
+        if (isClickable) {
+          actionFoot.innerHTML = `
+            <span class="text-[9.5px] font-bold text-stone-500 group-hover:text-khmerRed-700 flex items-center justify-center gap-0.5 transition">
+              <span>មើលព័ត៌មានលម្អិត</span>
+              <span class="text-[11px]">→</span>
+            </span>
+          `;
+        } else {
+          actionFoot.innerHTML = `
+            <span class="text-[9.5px] font-medium text-stone-400 flex items-center justify-center gap-1">
+              <span>ទិន្នន័យរួម</span>
+            </span>
+          `;
+        }
+        bottomBody.append(actionFoot);
+
+        card.append(bottomBody);
+
+        if (isClickable) {
+          card.addEventListener("click", () => {
+            openTimeWindowModal(win);
+          });
+        }
+
+        return card;
+      }
+
+      // ================= បើក MODAL (មាន ICON សម្គាល់ថ្នាក់ និងមុខវិជ្ជាយ៉ាងស្រស់ស្អាត) =================
+      function openTimeWindowModal(win) {
+        const timeFormatted = formatTimeSlotDisplay(win.start_time, win.end_time);
+        $("modalTimeTitle").textContent = `ម៉ោងសិក្សា៖ ${timeFormatted}`;
+
+        const totalAbsent = Number(win.leave_count || 0) + Number(win.absent_count || 0);
+        const totalPresent = Math.max(0, Number(win.total_students || 0) - totalAbsent);
+
+        $("modalWinTotal").textContent = Number(win.total_students || 0).toLocaleString();
+        $("modalWinPresent").textContent = totalPresent.toLocaleString();
+        $("modalWinLeave").textContent = Number(win.leave_count || 0).toLocaleString();
+        $("modalWinAbsent").textContent = Number(win.absent_count || 0).toLocaleString();
+
+        const container = $("modalClassesList");
+        container.replaceChildren();
+
+        if (!win.classes || win.classes.length === 0) {
+          container.append(
+            el("div", "មិនមានថ្នាក់សិក្សាសម្រាប់ម៉ោងនេះឡើយ", "rounded-xl border border-dashed border-stone-200 bg-white p-6 text-center text-xs text-stone-500")
+          );
+        } else {
+          win.classes.forEach((cls) => {
+            const classAbsentTotal = Number(cls.leave_count || 0) + Number(cls.absent_count || 0);
+            
+            const classBlock = el("div", null, "rounded-xl border border-stone-200/90 bg-white p-3.5 shadow-2xs space-y-2.5");
+
+            // ១. ផ្នែក Header៖ មាន Icon សម្គាល់ថ្នាក់រៀន និង Icon សម្គាល់មុខវិជ្ជាច្បាស់ៗ
+            const header = el("div", null, "flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2.5");
+            
+            const leftInfo = el("div", null, "flex items-center gap-2 flex-wrap min-w-0");
+            
+            // ស្លាកថ្នាក់រៀន (Classroom Tag ជាមួយ Icon សាលារៀន/ថ្នាក់រៀន)
+            const classTag = el("div", null, "flex items-center gap-1.5 text-xs sm:text-sm font-bold text-khmerRed-900 bg-khmerRed-50 border border-khmerRed-200/80 px-2.5 py-1 rounded-lg");
+            classTag.innerHTML = `
+              <svg class="w-3.5 h-3.5 text-khmerRed-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+              </svg>
+              <span class="truncate">ថ្នាក់៖ ${cls.class_name || "ទូទៅ"}</span>
+            `;
+
+            // ស្លាកមុខវិជ្ជា (Subject Pill ជាមួយ Icon សៀវភៅបើក)
+            const subjectTag = el("div", null, "inline-flex items-center gap-1.5 rounded-lg border border-khmerGold-400/80 bg-khmerGold-50 px-2.5 py-1 text-xs font-bold text-khmerGold-700 shadow-2xs");
+            subjectTag.innerHTML = `
+              <svg class="w-3.5 h-3.5 text-khmerGold-600 flex-shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              <span class="truncate">មុខវិជ្ជា៖ ${cls.subject || "ទូទៅ"}</span>
+            `;
+
+            leftInfo.append(classTag, subjectTag);
+
+            // ផ្លាកស្ថានភាពវត្តមាននៅខាងស្ដាំ
+            const rightStatus = el("div", null, "flex-shrink-0");
+            rightStatus.innerHTML = `
+              <span class="${classAbsentTotal > 0 ? 'text-khmerRed-700 bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200'} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10.5px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full ${classAbsentTotal > 0 ? 'bg-khmerRed-600' : 'bg-emerald-500'}"></span>
+                <span>${classAbsentTotal > 0 ? `ឈប់ ${classAbsentTotal} នាក់` : 'វត្តមានពេញ'}</span>
+              </span>
+            `;
+
+            header.append(leftInfo, rightStatus);
+            classBlock.append(header);
+
+            // ២. ស្ថិតិចំនួនសិស្សសរុប វត្តមាន ឈប់មានច្បាប់ និងអត់ច្បាប់
+            const statsRibbon = el("div", null, "grid grid-cols-4 gap-1.5 text-center text-xs bg-stone-50/80 p-2 rounded-xl border border-stone-100");
+            statsRibbon.innerHTML = `
+              <div class="border-r border-stone-200/60"><span class="text-stone-400 block text-[9.5px] font-medium">សរុប</span><strong class="text-stone-700 font-bold text-xs sm:text-sm mt-0.5 block">${cls.total_students || 0}</strong></div>
+              <div class="border-r border-stone-200/60"><span class="text-stone-400 block text-[9.5px] font-medium">វត្តមាន</span><strong class="text-emerald-700 font-bold text-xs sm:text-sm mt-0.5 block">${cls.present_count || 0}</strong></div>
+              <div class="border-r border-stone-200/60"><span class="text-stone-400 block text-[9.5px] font-medium">មានច្បាប់</span><strong class="text-amber-600 font-bold text-xs sm:text-sm mt-0.5 block">${cls.leave_count || 0}</strong></div>
+              <div><span class="text-stone-400 block text-[9.5px] font-medium">អត់ច្បាប់</span><strong class="text-khmerRed-600 font-bold text-xs sm:text-sm mt-0.5 block">${cls.absent_count || 0}</strong></div>
+            `;
+            classBlock.append(statsRibbon);
+
+            container.append(classBlock);
+          });
+        }
+
+        const modal = $("timeWindowModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeTimeModal() {
+        const modal = $("timeWindowModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      // ================= បង្ហាញទិន្នន័យ DASHBOARD =================
+      function renderOverview() {
+        let totalStudents = 0;
+        let leaveTotal = 0;
+        let absentTotal = 0;
+
+        const timeWindowsMap = {};
+        const isAll = selectedUsername === "all";
+
+        const targetInsts = isAll ? institutions : institutions.filter(i => i.inst_username === selectedUsername);
+
+        targetInsts.forEach(inst => {
+          totalStudents += Number(inst.total_students || 0);
+          leaveTotal += Number(inst.leave_total || 0);
+          absentTotal += Number(inst.absent_total || 0);
+
+          (inst.windows || []).forEach(w => {
+            const timeKey = `${w.start_time || ''}_${w.end_time || ''}`;
+            if (!timeWindowsMap[timeKey]) {
+              timeWindowsMap[timeKey] = {
+                start_time: w.start_time,
+                end_time: w.end_time,
+                total_students: 0,
+                leave_count: 0,
+                absent_count: 0,
+                classes: []
+              };
+            }
+            timeWindowsMap[timeKey].total_students += Number(w.total_students || 0);
+            timeWindowsMap[timeKey].leave_count += Number(w.leave_count || 0);
+            timeWindowsMap[timeKey].absent_count += Number(w.absent_count || 0);
+
+            (w.classes || []).forEach(c => {
+              timeWindowsMap[timeKey].classes.push({
+                ...c,
+                inst_name: inst.institution_name || inst.inst_username
+              });
+            });
+          });
+        });
+
+        const totalCombinedAbsent = absentTotal + leaveTotal;
+        const totalPresent = Math.max(0, totalStudents - totalCombinedAbsent);
+        const absentRate = totalStudents > 0 ? ((totalCombinedAbsent / totalStudents) * 100).toFixed(1) : 0;
+
+        // ធ្វើបច្ចុប្បន្នភាពស្ថិតិទាំង ៤
+        $("kpi-total-students").textContent = totalStudents.toLocaleString();
+        $("kpi-sub-present").textContent = `${totalPresent.toLocaleString()} នាក់`;
+
+        $("kpi-total-absent-all").textContent = totalCombinedAbsent.toLocaleString();
+        $("kpi-sub-absent-rate").textContent = `${absentRate}% នៃសិស្សសរុប`;
+
+        $("kpi-total-leave").textContent = leaveTotal.toLocaleString();
+        $("kpi-total-unexcused").textContent = absentTotal.toLocaleString();
+
+        // ធ្វើបច្ចុប្បន្នភាព Hint
+        if (isAll) {
+          timeSectionHint.textContent = "ទិន្នន័យរួមគ្រប់ស្ថាប័ន (សង្ខេប)";
+        } else {
+          timeSectionHint.textContent = "ចុចលើប្រអប់ដើម្បីមើលព័ត៌មានលម្អិត";
+        }
+
+        timeWindowsSection.classList.remove("hidden");
+        
+        const timeWindowsList = Object.values(timeWindowsMap);
+        timeWindowsList.sort((a, b) => (a.start_time || "").localeCompare(b.start_time || ""));
+
+        timeWindowsGrid.replaceChildren();
+        if (timeWindowsList.length > 0) {
+          for (const win of timeWindowsList) {
+            // isClickable = true លុះត្រាតែមិនមែន "all" (ស្ថាប័នទាំងអស់ មិនអាចចុចមើលលម្អិតបានទេ)
+            timeWindowsGrid.append(renderTimeWindowCard(win, !isAll));
+          }
+        } else {
+          timeWindowsGrid.innerHTML = `
+            <div class="col-span-full rounded-xl border-2 border-dashed border-stone-200 bg-white p-6 text-center text-xs text-stone-500">
+              មិនមានទិន្នន័យម៉ោងសិក្សាសម្រាប់កាលបរិច្ឆេទនេះទេ
+            </div>
+          `;
+        }
+      }
+
+      async function load() {
+        const from = $("date_from").value;
+        const to = $("date_to").value;
+
+        timeWindowsGrid.innerHTML = `
+          <div class="col-span-full rounded-xl border-2 border-dashed border-khmerGold-300 bg-white p-6 text-center text-xs text-stone-500 animate-pulse">
+            កំពុងទាញយកទិន្នន័យ សូមរង់ចាំ...
+          </div>
+        `;
+
+        try {
+          const res = await fetch(
+            `/api/ui/attendance/${ADMIN_VIEW ? "overview" : "public-overview"}?date_from=${encodeURIComponent(from)}&date_to=${encodeURIComponent(to)}`
+          );
+          if (!res.ok) {
+            throw new Error(
+              res.status === 401 ? "សូមចូលប្រើប្រាស់ជា Admin ម្តងទៀត" : "មិនអាចទាញទិន្នន័យបានទេ"
+            );
+          }
+          const data = await res.json();
+          institutions = data.institutions || [];
+
+          renderSidebar();
+          renderOverview();
+        } catch (err) {
+          institutions = [];
+          institutionList.replaceChildren();
+          const errorCard = document.createElement("div");
+          errorCard.className = "col-span-full rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/60 p-6 text-center text-xs text-khmerRed-700";
+          errorCard.textContent = err.message || "មានបញ្ហាក្នុងការទាញទិន្នន័យ";
+          timeWindowsGrid.replaceChildren(errorCard);
+        }
+      }
+
+      function toLocalDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function setPreset(type) {
+        const today = new Date();
+        let start = new Date();
+        let end = new Date();
+
+        if (type === "today") {
+          // today
+        } else if (type === "yesterday") {
+          start.setDate(today.getDate() - 1);
+          end.setDate(today.getDate() - 1);
+        } else if (type === "thisWeek") {
+          const day = today.getDay();
+          const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+          start.setDate(diff);
+        } else if (type === "lastWeek") {
+          const day = today.getDay();
+          const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+          start.setDate(diff - 7);
+          end = new Date(start);
+          end.setDate(start.getDate() + 6);
+        } else if (type === "thisMonth") {
+          start.setDate(1);
+        } else if (type === "lastMonth") {
+          start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+          end = new Date(today.getFullYear(), today.getMonth(), 0);
+        }
+
+        $("date_from").value = toLocalDateStr(start);
+        $("date_to").value = toLocalDateStr(end);
+
+        document.querySelectorAll(".btn-preset").forEach((btn) => btn.classList.remove("active"));
+        const activeBtn = $(`preset-${type}`);
+        if (activeBtn) activeBtn.classList.add("active");
+
+        load();
+      }
+
+      function todayInPhnomPenh() {
+        const parts = new Intl.DateTimeFormat("en", {
+          timeZone: "Asia/Phnom_Penh",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        const values = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        return `${values.year}-${values.month}-${values.day}`;
+      }
+
+      $("timeWindowModal").addEventListener("click", (e) => {
+        if (e.target.id === "timeWindowModal") closeTimeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeTimeModal();
+          toggleDrawer(false);
+        }
+      });
+
+      $("load").addEventListener("click", () => {
+        document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("active"));
+        load();
+      });
+      $("date_from").addEventListener("change", () => {
+        document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("active"));
+        load();
+      });
+      $("date_to").addEventListener("change", () => {
+        document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("active"));
+        load();
+      });
+
+      const today = todayInPhnomPenh();
+      $("date_from").value = today;
+      $("date_to").value = today;
+      load();
+    </script>
+  </body>
+</html>

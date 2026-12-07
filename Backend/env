@@ -1,0 +1,11 @@
+# Required for admin login. Use a strong unique password.
+ADMIN_USERNAME=Hai32001
+ADMIN_PASSWORD=Hai32001$@
+
+# python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+INSTITUTION_PASSWORD_ENCRYPTION_KEY=mIC1dH11EVfVs7fd6jeFoElzlfzYbL-y3_2hoqayk74=
+
+# Local defaults use folders inside backend/. For a persistent host disk you can use:
+# DATA_DIR=/var/data/data
+# SESSIONS_DIR=/var/data/sessions
+# UPLOAD_DIR=/var/data/uploads
