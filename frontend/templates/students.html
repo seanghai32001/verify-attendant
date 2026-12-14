@@ -847,9 +847,11 @@
 
         try {
           const payloadStudents = parsedImportStudents.map((s) => {
-            let matchedClass = classes.find(
-              (c) => c.class_name.trim().toLowerCase() === s.class_name.trim().toLowerCase(),
-            );
+            let matchedClass = slotScopeLocked && initialClassId
+              ? classes.find((c) => String(c.id) === String(initialClassId))
+              : classes.find(
+                  (c) => c.class_name.trim().toLowerCase() === s.class_name.trim().toLowerCase(),
+                );
             return {
               student_name: s.student_name,
               phone: s.phone,
